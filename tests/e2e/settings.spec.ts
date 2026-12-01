@@ -9,7 +9,7 @@
 
 import type { Locator, Page } from "@playwright/test";
 import { COUNTS, IMPORTED_IMAGE, MISSING_SLUG, PAGES, UNIVERSE } from "./utilities/dataset";
-import { ACCENTS, DEFAULT_ACCENT, type Accent } from "#lib/config/accents.ts";
+import { ACCENT_KEYS, DEFAULT_ACCENT } from "#lib/config/accent-keys.ts";
 import { expect, isNarrow, LOCALE_KEY, test, type WikiHelper } from "./utilities/fixtures";
 
 /**
@@ -115,26 +115,26 @@ test.describe( "settings", () =>
     {
         await openSettings( page, wiki );
 
-        const chosen = ACCENTS.find( ( accent ) => accent.key !== DEFAULT_ACCENT ) as Accent;
-        const pill = ( accent: Accent ): Locator => page.locator( `div[data-accent="${ accent.key }"]` ).getByRole( "radio" );
+        const chosen = ACCENT_KEYS.find( ( key ) => key !== DEFAULT_ACCENT ) as string;
+        const pill = ( key: string ): Locator => page.locator( `div[data-accent="${ key }"]` ).getByRole( "radio" );
 
         await expect( page.locator( "html" ) ).toHaveAttribute( "data-accent", DEFAULT_ACCENT );
 
-        const tints = await Promise.all( ACCENTS.map( ( accent ) => tintOf( pill( accent ) ) ) );
+        const tints = await Promise.all( ACCENT_KEYS.map( ( key ) => tintOf( pill( key ) ) ) );
 
-        expect( new Set( tints ).size ).toBe( ACCENTS.length );
+        expect( new Set( tints ).size ).toBe( ACCENT_KEYS.length );
 
         await pill( chosen ).check();
         await expect( page.locator( "html" ) ).toHaveAttribute( "data-accent", DEFAULT_ACCENT );
 
         await page.getByRole( "button", { name: "Enregistrer" } ).click();
 
-        await expect( page.locator( "html" ) ).toHaveAttribute( "data-accent", chosen.key );
+        await expect( page.locator( "html" ) ).toHaveAttribute( "data-accent", chosen );
 
         await page.reload();
 
-        await expect( page.locator( "html" ) ).toHaveAttribute( "data-accent", chosen.key );
-        expect( ( await wiki.storedOverlay() )?.meta?.accent ).toBe( chosen.key );
+        await expect( page.locator( "html" ) ).toHaveAttribute( "data-accent", chosen );
+        expect( ( await wiki.storedOverlay() )?.meta?.accent ).toBe( chosen );
     } );
 
     test( "reads only on this device, then puts every setting back and spares the pages", async ( { page, wiki } ) =>

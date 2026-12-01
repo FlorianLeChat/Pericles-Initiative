@@ -23,7 +23,8 @@ import { timelineSortKey } from "#lib/utilities/date.ts";
 import { compareTitles, uniqueSlug } from "#lib/utilities/slug.ts";
 import { extractInternalLinks, retargetInternalLinks } from "#lib/utilities/markdown.ts";
 import type { Category, Dataset, Entry, EntryDate, LiveEntry, Overlay, WikiMeta } from "#lib/types.ts";
-import { buildImportOverlay,
+import {
+    buildImportOverlay,
     countOverlayContent,
     emptyDataset,
     emptyOverlay,
@@ -34,7 +35,8 @@ import { buildImportOverlay,
     normalizeLiveEntry,
     normalizeMetaPatch,
     normalizeOverlay,
-    withoutKey } from "#lib/utilities/dataset.ts";
+    withoutKey
+} from "#lib/utilities/dataset.ts";
 
 /** `localStorage` key holding the unpublished changes. */
 const OVERLAY_KEY = "pericles:overlay";
@@ -788,8 +790,7 @@ class WikiStore
                     this.saveEntry( {
                         ...entry,
                         categories: entry.categories.map( ( candidate ) =>
-                            candidate === previousSlug ? category.slug : candidate
-                        )
+                            candidate === previousSlug ? category.slug : candidate)
                     } );
                 }
             }

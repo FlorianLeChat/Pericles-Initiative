@@ -20,13 +20,15 @@
 import { browser } from "$app/env";
 import * as m from "#lib/locales/messages.js";
 import type { RemoteConfig, RemoteFailure, RemoteSnapshot, RemoteStatus } from "#lib/types.ts";
-import { emptyRemoteConfig,
+import {
+    emptyRemoteConfig,
     isUsableRemoteConfig,
     normalizeRemoteConfig,
     readRemoteSnapshot,
     RemoteError,
     remoteTarget,
-    writeRemoteSnapshot } from "#lib/utilities/remote.ts";
+    writeRemoteSnapshot
+} from "#lib/utilities/remote.ts";
 
 /** `localStorage` key holding the connection to the service. */
 const REMOTE_KEY = "pericles:remote";

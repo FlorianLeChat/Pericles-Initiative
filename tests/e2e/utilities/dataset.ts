@@ -13,7 +13,7 @@
  * @author Claude
  */
 
-import { DEFAULT_ACCENT } from "#lib/config/accents.ts";
+import { DEFAULT_ACCENT } from "#lib/config/accent-keys.ts";
 import type { Category, Dataset, Entry, LiveEntry, Overlay } from "#lib/types.ts";
 
 export const UNIVERSE = "Périclès";
