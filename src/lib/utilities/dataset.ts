@@ -14,7 +14,8 @@ import * as m from "#lib/locales/messages.js";
 import { PALETTE_KEYS } from "#lib/config/palette.ts";
 import { SEVERITY_IDS } from "#lib/config/severities.ts";
 import { ACCENT_KEYS, DEFAULT_ACCENT } from "#lib/config/accents.ts";
-import type { Category,
+import type {
+    Category,
     Dataset,
     Entry,
     EntryDate,
@@ -23,7 +24,8 @@ import type { Category,
     LiveEntry,
     LiveSeverity,
     Overlay,
-    WikiMeta } from "#lib/types.ts";
+    WikiMeta
+} from "#lib/types.ts";
 
 const DEFAULT_COLOR = "pierre";
 

@@ -27,23 +27,23 @@
  * @author Claude
  */
 
+import { ACCENT_KEYS } from "./accent-keys.ts";
 import * as m from "#lib/locales/messages.js";
+
+export { ACCENT_KEYS, DEFAULT_ACCENT } from "./accent-keys.ts";
 
 export interface Accent {
     key: string;
     label: string;
 }
 
-export const ACCENTS: readonly Accent[] = [
-    { key: "bleu", label: m.accents_blue() },
-    { key: "vert", label: m.accents_green() },
-    { key: "ambre", label: m.accents_amber() },
-    { key: "violet", label: m.accents_violet() },
-    { key: "rose", label: m.accents_pink() },
-    { key: "cyan", label: m.accents_cyan() }
-];
+const LABELS: Readonly<Record<string, () => string>> = {
+    bleu: m.accents_blue,
+    vert: m.accents_green,
+    ambre: m.accents_amber,
+    violet: m.accents_violet,
+    rose: m.accents_pink,
+    cyan: m.accents_cyan
+};
 
-/** Accent of a wiki that never chose one, and the one `app.html` starts from. */
-export const DEFAULT_ACCENT = "bleu";
-
-export const ACCENT_KEYS: readonly string[] = ACCENTS.map( ( accent ) => accent.key );
+export const ACCENTS: readonly Accent[] = ACCENT_KEYS.map( ( key ) => ( { key, label: LABELS[ key ]() } ) );

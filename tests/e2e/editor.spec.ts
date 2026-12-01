@@ -10,13 +10,15 @@
 
 import type { Locator } from "@playwright/test";
 import { expect, isNarrow, test } from "./utilities/fixtures";
-import { CATEGORIES,
+import {
+    CATEGORIES,
     crowdedDataset,
     FIGURE_ALT,
     ILLUSTRATION,
     IMPORTED_IMAGE,
     illustratedDataset,
-    PAGES } from "./utilities/dataset";
+    PAGES
+} from "./utilities/dataset";
 
 /** Where the Milkdown editor writes, once it has finished booting. */
 const BODY = "[contenteditable=\"true\"]";

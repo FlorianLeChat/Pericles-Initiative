@@ -90,11 +90,11 @@
     const MISSING_COUNT = 3;
 
     /** One line of the list the arrows move through. */
-    type Row
-        = | { kind: "entry"; entry: Entry; hit?: SearchHit }
-          | { kind: "missing"; slug: string; title: string; count: number }
-          | { kind: "all" }
-          | { kind: "create" };
+    type Row =
+      | { kind: "entry"; entry: Entry; hit?: SearchHit }
+      | { kind: "missing"; slug: string; title: string; count: number }
+      | { kind: "all" }
+      | { kind: "create" };
 
     const hits = $derived( searching ? searchEntries( wiki.entries, query, HIT_COUNT ) : [] );
 

@@ -86,8 +86,7 @@
 
     /** Whether the details open folded: they do unless the entry edited already uses one. */
     const detailed = untrack( () =>
-        Boolean( editing && ( editing.entrySlug || editing.source || editing.tags.length > 0 || editing.pinned ) )
-    );
+        Boolean( editing && ( editing.entrySlug || editing.source || editing.tags.length > 0 || editing.pinned ) ));
 
     const canPublish = $derived( title.trim().length > 0 );
 
