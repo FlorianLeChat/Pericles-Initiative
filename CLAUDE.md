@@ -181,6 +181,12 @@ The static build is the real test of the pipeline: it exercises prerendering, wh
 rendering, the link graph and the crawler actually get proven. Playwright is the real test of the
 behaviour. These three commands are the whole safety net.
 
+- Spelling is checked by cSpell over the message catalogue in `locales/` only, on push and in CI. A new word it trips on goes in `.cspell.json`:
+
+```bash
+npm run check-spell
+```
+
 - To see what the pre-commit hook will say, without committing:
 
 ```bash
