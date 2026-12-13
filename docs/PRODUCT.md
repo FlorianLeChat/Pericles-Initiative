@@ -79,5 +79,5 @@ from inside the fiction. Entirely client side, with no account, no server and no
 
 ## Accessibility & Inclusion
 
-WCAG AA across both themes and both viewports; `tests/e2e/accessibility.spec.ts` runs axe over every page.
+WCAG AA across both themes and both viewports.
 Reduced motion is honoured site wide.

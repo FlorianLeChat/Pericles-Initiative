@@ -217,8 +217,7 @@ change, however small.
   than none.
 - **Accessibility.** Every interactive control has an accessible name, in French, and Flowbite gives
   its own in English. A control the pointer can reach, the keyboard reaches too. Anything that
-  scrolls is reachable without a mouse. `tests/e2e/accessibility.spec.ts` runs axe over every page on
-  both viewports, and a new page belongs in its list.
+  scrolls is reachable without a mouse.
 - **Performance.** Prefer one pass over the corpus to one pass per type, per category and per page,
   as `computeStats` and `analyzeBody` do. Watch what a listing recomputes per card, and what an
   effect re-runs on every keystroke. Nothing new is added to the bundle without weighing it: a
@@ -527,9 +526,6 @@ commit**:
 - `tests/e2e/navigation.spec.ts` — header, tools menu, search palette, theme, on both viewports.
 - `tests/e2e/remote-backup.spec.ts` — the optional snapshot service and S3 bucket, the contract shown beside
   each, entirely mocked.
-- `tests/e2e/accessibility.spec.ts` — axe over every page, both viewports. It asks for reduced motion
-  before measuring, since axe samples the colour an element happens to have and would otherwise read
-  a listing halfway through its entrance and call every card a contrast failure.
 
 **Add tests sparingly.** Every test is paid twice, once per project, and each one boots a browser
 context, writes the overlay and loads a page before it asserts anything. Before writing a new
