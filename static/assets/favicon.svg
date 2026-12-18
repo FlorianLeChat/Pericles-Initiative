@@ -1,10 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-    <rect width="32" height="32" rx="8" fill="#1f5fbd" />
-    <path
-        d="M8 10h16M12 10v13M20 10v13"
-        fill="none"
-        stroke="#fdfcfa"
-        stroke-width="2.75"
-        stroke-linecap="round"
-    />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
+  <style>
+    .tile { fill: #ffffff; }
+    .deep { fill: #123a75; }
+    .mid { fill: #1f5fbd; }
+    .bright { fill: #2f74d6; }
+
+    @media (prefers-color-scheme: dark) {
+      .tile { fill: #0a1730; }
+      .deep { fill: #1f5fbd; }
+      .mid { fill: #4d8ff0; }
+      .bright { fill: #a9c9ff; }
+    }
+  </style>
+  <rect width="32" height="32" rx="7" class="tile"/>
+  <path d="M6 12 L16 6 L26 12 Z" class="bright"/>
+  <circle cx="16" cy="10" r="1.4" class="tile"/>
+  <rect x="7" y="12.5" width="18" height="2" rx="0.5" class="mid"/>
+  <rect x="8.6" y="15.5" width="2" height="7.5" class="bright"/>
+  <rect x="12.9" y="15.5" width="2" height="7.5" class="bright"/>
+  <rect x="17.1" y="15.5" width="2" height="7.5" class="bright"/>
+  <rect x="21.4" y="15.5" width="2" height="7.5" class="bright"/>
+  <rect x="7" y="23.5" width="18" height="1.8" rx="0.6" class="mid"/>
+  <rect x="5.5" y="25.7" width="21" height="1.8" rx="0.6" class="deep"/>
 </svg>
