@@ -1,4 +1,6 @@
-# Project instructions — Périclès Initiative
+# Project instructions - Périclès Initiative
+
+> **Shared conventions:** before writing, editing or reviewing code, load the `coding-conventions` skill (cross-project rules for every language). This file only adds what is specific to this project and wins on any conflict.
 
 An encyclopedia for a fictional universe, in the shape of an alternative Wikipedia: pages for
 characters, places, events, organisations, objects and concepts, a category system, links between
@@ -49,40 +51,23 @@ rule, or does not come in at all. `cuelume` is far lighter, about nine kilobytes
 same rule for the same reason: `SoundStore` imports it only once a reader has turned sound on, or is
 looking at the choice on `/settings`.
 
-Tooling is ESLint with a flat config (`typescript-eslint` strict and stylistic, `@stylistic`,
-`eslint-plugin-svelte`), Prettier with `prettier-plugin-svelte`, and commitlint on the conventional
-preset. There is **no unit test runner**: the type check, the static build and the Playwright suite
-are what proves a change, and the pipeline itself lives outside of this repository.
+There is **no unit test runner**: the type check, the static build and the Playwright suite are what
+proves a change, and the pipeline itself lives outside of this repository.
 
-Husky enforces all of it, so a mistake here fails a commit rather than a review:
+## Checks
 
-- `pre-commit` runs `lint-staged`, which is `eslint --fix` on every staged `.js`, `.ts` and `.svelte`
-  file. Expect your staged files to come back reformatted.
-- `commit-msg` runs commitlint, so a message off the convention is rejected outright.
-- `pre-push` runs `npm run build`, so a push cannot carry a broken build.
+- `npm run check` always; `npm run build` for anything touching rendering, routing or the dataset (it
+  exercises prerendering, where Markdown rendering, the link graph and the crawler get proven);
+  `npm run test` for anything touching what a reader sees or does.
+- cSpell (`npm run check-spell`) covers the message catalogue in `locales/` only, on push and in CI.
 
 ## Language
 
-- Code, comments, JSDoc, commit messages and this file are written in **English**.
-- Everything the reader sees goes through the Paraglide message catalogue, in French and in English:
-  page copy, labels, button text, error messages, `aria-label`, `alt` text. The catalogue lives in
-  `locales/en.json` (the base locale) and `locales/fr.json`, compiled by `@inlang/paraglide-js` into
-  `src/lib/locales/` (generated, gitignored, never edited by hand). A component calls its strings
-  through `import * as m from "#lib/locales/messages.js"`, never an inline literal.
-- Message ids are `snake_case`, namespaced by the area that owns them (`nav_wiki`,
-  `dashboard_stat_words`, `common_cancel` for text repeated verbatim across several places). A string
-  built around interpolated data, `{ "categories_title": "Catégories · {universe}" }`, keeps only its
-  static fragments in the pattern; `wiki.meta.universe` itself is never translated, it is reader
-  authored content passed in as a parameter.
-- Two states of the same control (a toggle reading differently in each direction) are two separate
-  messages, not one message with a boolean parameter: keep the ternary in the component, call a
-  different message function in each branch.
-- Counted nouns do not use ICU plural syntax: the message-format plugin backing the catalogue only
-  parses `{paramName}` interpolation, not `{count, plural, ...}` blocks. Every counted noun is instead
-  written as a pair of messages, `..._one` and `..._other`, chosen by `pluralize()` in
-  `src/lib/utilities/plural.ts`, which asks `Intl.PluralRules` for the right CLDR category per locale.
-  French and English disagree on where the singular ends, «0 fiche» against "0 entries", which is
-  exactly what this sidesteps.
+- A string built around interpolated data, `{ "categories_title": "Catégories · {universe}" }`, keeps
+  only its static fragments in the pattern; `wiki.meta.universe` itself is never translated, it is
+  reader authored content passed in as a parameter.
+- Counted nouns go through `pluralize()` in `src/lib/utilities/plural.ts`; `plural` and `counted` exist,
+  never write a plural by hand.
 - The locale is chosen by `strategy: [ "localStorage", "preferredLanguage", "baseLocale" ]` in
   `vite.config.ts`, under the `pericles:locale` key, namespaced like every other key this application
   writes to `localStorage`. A reader can also choose it explicitly from `/settings`, which calls
@@ -90,9 +75,6 @@ Husky enforces all of it, so a mistake here fails a commit rather than a review:
   manual switcher. Because the build has no runtime server, a prerendered page always bakes the base
   locale (English); the client swaps to the stored or preferred locale on hydration, which is an
   accepted flash for a statically generated, serverless site, not a defect to chase.
-- `Intl.DateTimeFormat`/`Intl.RelativeTimeFormat` read the current locale through `getLocale()` from
-  `#lib/locales/runtime.js` rather than a fixed tag, so date and relative-time formatting follow the
-  reader's language too.
 - Identifiers that end up in data are French and lowercase: `personnage`, `evenement`, `brouillon`,
   `publie`. Keep that convention when adding one; these are data values, not UI copy, and stay outside
   the message catalogue.
@@ -118,114 +100,23 @@ editor, and any sample text written into components.
 - Write numbers out when the fiction reads better that way: `soixante douze heures`, not `72 h`, in
   narrative prose. Infobox values may stay numeric.
 
-## Comments and JSDoc
+## Comments
 
-- Every exported function, class member and Svelte component gets a JSDoc block, with `@param`,
-  `@returns` and `@throws` where they apply.
-- Any JSDoc block you author ends with `@author Claude`.
-- Non exported helpers get a JSDoc block when their intent is not obvious from the name.
-- Documentation lives in the JSDoc of declarations. **No inline comment** (`//`, `/* */` inside a
-  body, `<!-- -->` in markup) is written beside the lines of a change or a fix to explain a choice
-  of design, layout or wording: when a decision needs recording, it goes in the JSDoc of the
-  enclosing function or component. The one exception is a technical trap, a line that looks wrong
-  and would be "fixed" into a bug without its comment. Reference example, from
-  `src/routes/+layout.svelte`: effects do not run while prerendering, which is why the dataset is
-  also installed synchronously. Specs keep the comments narrating their journey.
+Technical trap reference example, from `src/routes/+layout.svelte`: effects do not run while prerendering,
+which is why the dataset is also installed synchronously. Specs keep the comments narrating their journey.
 
-## Prefer arrow functions
+## Review your own change
 
-Use `const name = (args): Return => ...` for every standalone function. Class methods keep the
-regular method syntax. Do not use `function` declarations.
+Project specifics on top of the shared diff review:
 
-## Clarity over shortcuts
-
-Extract intermediate values into named constants rather than nesting expressions, even short ones.
-A named boolean beats a clever condition. Regular expressions live in a named module level constant
-with a comment, never inline inside a call.
-
-## Code style
-
-- Four spaces for indentation, LF line endings, final newline, 120 column limit. `.editorconfig`
-  states it, ESLint enforces the indentation and Prettier reads the column limit from there.
-- **Double quotes everywhere**, in TypeScript as in markup attributes. `@stylistic/quotes` is set to
-  double, so single quotes are an error, not a preference.
-- Spacing rules that make this codebase look unusual are all enforced, and worth writing by hand
-  rather than discovering through a failed commit: spaces inside parentheses, `( value )`, inside
-  array brackets, `[ "a", "b" ]`, inside computed properties, `record[ key ]`, and inside template
-  expressions, `${ value }`. Braces follow Allman style, on their own line. No trailing comma, ever.
-  Semicolons always.
-- **Imports form a staircase**: one block with no blank line inside, ordered from the shortest
-  statement to the longest, whatever the module they come from, type imports included. A
-  side effect import, `import "../app.css";`, stays at the top of the block, since its position is
-  what decides when it runs, and an import spanning several lines comes last. Two statements of the
-  same length keep the order they had. Nothing enforces it, so keep it by hand when adding one.
-- Before considering work finished, run:
-
-```bash
-npm run check
-```
-
-- For anything touching rendering, routing or the dataset, also run:
-
-```bash
-npm run build
-```
-
-- For anything touching what a reader sees or does, also run:
-
-```bash
-npm run test
-```
-
-The static build is the real test of the pipeline: it exercises prerendering, which is where Markdown
-rendering, the link graph and the crawler actually get proven. Playwright is the real test of the
-behaviour. These three commands are the whole safety net.
-
-- Spelling is checked by cSpell over the message catalogue in `locales/` only, on push and in CI. A new word it trips on goes in `.cspell.json`:
-
-```bash
-npm run check-spell
-```
-
-- To see what the pre-commit hook will say, without committing:
-
-```bash
-npm run lint
-```
-
-- `npm run format` runs Prettier over the whole codebase. Reach for it on a file you rewrote, not on
-  a two line edit: it touches everything it disagrees with and drowns the real change in the diff.
-
-## Review your own change before calling it finished
-
-The three commands prove the change runs. They prove nothing about what it leaves behind, so reread
-the diff yourself and answer each of these. This is not a release checklist, it belongs to every
-change, however small.
-
-- **Dead code.** Anything the change orphaned goes with it: a helper nothing calls any more, a store
-  member no component reads, a CSS class no markup carries, an export used only inside its own
-  module, a type nothing annotates, a branch that can no longer be reached. An `export` is an
-  assertion that something outside needs it; when nothing does, drop the keyword rather than the
-  declaration. The seed of `WikiStore` is the one deliberate exception: it is the documented hook a
+- The seed of `WikiStore` is the one deliberate exception to dead code removal: it is the documented hook a
   future backend feeds, and the code handling it stays even though the seed is always empty today.
-- **Duplication.** A literal list repeated beside the config that already declares it, a plural
-  written by hand where `plural` and `counted` exist, a colour or an icon spelled out where
-  `src/lib/config/` holds it. Two copies drift; one of them is always the wrong one first.
-- **Comments.** No inline comment added by the change, unless it guards a technical trap; a
-  decision goes in a JSDoc. Delete the ones restating what the line below already says, and the
-  commented out code nobody dares remove. A comment that would still be true if the code changed underneath it is worse
-  than none.
-- **Accessibility.** Every interactive control has an accessible name, in French, and Flowbite gives
-  its own in English. A control the pointer can reach, the keyboard reaches too. Anything that
-  scrolls is reachable without a mouse.
-- **Performance.** Prefer one pass over the corpus to one pass per type, per category and per page,
-  as `computeStats` and `analyzeBody` do. Watch what a listing recomputes per card, and what an
-  effect re-runs on every keystroke. Nothing new is added to the bundle without weighing it: a
-  library that costs more than the rest of the application put together does not stay, which is how
-  ApexCharts left.
-- **Tests.** A change touching what a reader sees or does updates its spec in the same commit. A
-  spec that asserts nothing the components could break, duplicates the case above it, or only proves
-  the framework works, is deleted rather than kept for the count.
+- Colours and icons live in `src/lib/config/`: never spell one out elsewhere.
+- Every accessible name is in French, and Flowbite gives its own in English. Anything that scrolls is
+  reachable without a mouse.
+- Prefer one pass over the corpus to one pass per type, per category and per page, as `computeStats` and
+  `analyzeBody` do. Watch what a listing recomputes per card. A library that costs more than the rest of the
+  application put together does not stay, which is how ApexCharts left.
 
 ## Audit a large change for security and performance
 
@@ -256,21 +147,16 @@ The checklist above covers the small, per line questions; this one asks what the
 The report goes in the reply, one finding per line. A fix is a commit of its own, apart from the
 change that raised it, and is made only when asked.
 
-Two rules with no exception, because both hide the very thing these questions look for:
+Audit fixes are made only when asked.
 
-- **No suppression comment.** No `svelte-ignore`, no `eslint-disable`, no `@ts-ignore`, no
-  `@ts-expect-error`, and no rule switched off in a config to the same end. A warning is a
-  description of the markup or of the types; the fix is to change what is being described. When a
-  rule genuinely does not apply, the shape of the code is what has to say so: the search palette
-  makes its hits real buttons rather than silencing the click handler warning, and the activity chart
-  lays its columns down on a phone rather than silencing the tab stop warning. The single
-  `@ts-expect-error` in `vite.config.ts` predates this and covers an adapter option the types do
-  not know; it is not a precedent.
-- **No test mode in `src/`.** Nothing in the application knows the suite exists: no seed file, no
-  build flag, no branch taken only under test. `src/lib/demo.ts` is not that: it is content a reader
-  asks for by pressing a button on `/data`, never something the application installs on its own,
-  and the suite keeps its own separate wiki in `tests/e2e/utilities/dataset.ts`. The two never share a
-  dataset, and neither knows the other exists.
+The search palette makes its hits real buttons rather than silencing the click handler warning, and the
+activity chart lays its columns down on a phone rather than silencing the tab stop warning. The single
+`@ts-expect-error` in `vite.config.ts` predates the suppression rule and covers an adapter option the types
+do not know; it is not a precedent.
+
+`src/lib/demo.ts` is not a test mode: it is content a reader asks for by pressing a button on `/data`, never
+something the application installs on its own, and the suite keeps its own separate wiki in
+`tests/e2e/utilities/dataset.ts`. The two never share a dataset, and neither knows the other exists.
 
 ## Data rules
 
@@ -354,16 +240,9 @@ Two rules with no exception, because both hide the very thing these questions lo
   in `src/lib/utilities/markdown.ts`, so headings, anchors and link decoration stay consistent
   everywhere.
 
-## Svelte 5 conventions
+## Svelte
 
-- Runes only: `$state`, `$derived`, `$derived.by`, `$effect`, `$props`, `$bindable`. No `export let`,
-  no `$:`, no `writable` store, no `$store` autosubscription.
-- Read the page with `import { page } from '$app/state'`, not `$app/stores`.
-- Shared state lives in `src/lib/state/*.svelte.ts` as a class holding `$state` fields, exported as a
-  singleton. `src/lib/state/wiki.svelte.ts` is the model to follow.
-- An effect that only writes derived looking values is a smell. Reach for `$derived` first.
-- Browser only code is guarded with `browser` from `$app/env`. Never touch `localStorage`,
-  `document` or `window` during rendering, only from `$effect` or `onMount`.
+Shared state lives in `src/lib/state/*.svelte.ts`; `src/lib/state/wiki.svelte.ts` is the model to follow.
 
 ## Static build constraints
 
@@ -401,13 +280,6 @@ Two rules with no exception, because both hide the very thing these questions lo
 - There is **no service worker**, so nothing of the build is stored for a visit without a connection:
   the content lives in `localStorage` and needs none, but the application around it is fetched from
   the host like any other static site. Do not reintroduce one under the guise of a caching tweak.
-
-## Semantic HTML
-
-Use the element that carries the meaning: `<main>`, `<article>`, `<aside>`, `<nav>` with an
-`aria-label`, `<header>`, `<footer>`, `<section>`, `<figure>` with `<figcaption>`, `<dl>` for label
-and value pairs, `<button>` for actions and `<a>` for navigation. A `<div>` is for layout only.
-Every interactive control without visible text needs an `aria-label`.
 
 ## Component decomposition
 
@@ -482,55 +354,37 @@ labels and figures are real text rather than an SVG that has to be described twi
 tried and removed: it weighed four hundred and sixty seven kilobytes, more than the rest of the
 application put together, and needed all four of those things wired by hand.
 
-## Planning before implementation
-
-For any change spanning several files, agree on a plan before writing code. Trivial fixes, a typo,
-a single line, a copy change, go straight to the edit.
-
 ## End-to-end tests (Playwright)
 
-Tests live in `tests/e2e/` (config: `playwright.config.ts`) and exercise the whole app end to end.
-Never start a preview or dev server for them by hand: Playwright's own `webServer` builds the site
-and serves it.
+Specs, one per section of the site:
 
-**Running `npm run test` needs no permission**, on any change and as often as it takes. Playwright
-runs headless unless told otherwise and `playwright.config.ts` never tells it otherwise, so a run
-opens no window and steals no focus. Keep it that way: never pass `--headed`, `--ui` or `--debug`,
-which would put a browser in front of whatever the user is doing. Everything a failure leaves behind
-is on disk, the report in `playwright-report/` and the traces and screenshots in `test-results/`.
-
-**Whenever a change touches user facing behaviour, update the matching spec or specs in the same
-commit**:
-
-- `tests/e2e/home.spec.ts` — home page (hero figures, featured pages, live excerpt, category counts,
+- `tests/e2e/home.spec.ts`: home page (hero figures, featured pages, live excerpt, category counts,
   empty wiki).
-- `tests/e2e/entries.spec.ts` — encyclopedia index (keyword, nature, category and status filters,
+- `tests/e2e/entries.spec.ts`: encyclopedia index (keyword, nature, category and status filters,
   sorting, empty states).
-- `tests/e2e/article.spec.ts` — a single page (infobox, table of contents, backlinks, related reads,
+- `tests/e2e/article.spec.ts`: a single page (infobox, table of contents, backlinks, related reads,
   red links and the page written from one).
-- `tests/e2e/editor.spec.ts` — creation, edition, deletion, slug derivation and collisions, the
+- `tests/e2e/editor.spec.ts`: creation, edition, deletion, slug derivation and collisions, the
   templates, the Milkdown body, the link picker, the name generator, the unsaved changes guard, saving in place,
   the rewrite of incoming links on a rename, the categories, the suggested vocabularies.
-- `tests/e2e/categories.spec.ts` — overview, one category, and management (create, rename, delete).
-- `tests/e2e/live.spec.ts` — feed (pinned group, day groups, severity and tag filters, composer,
+- `tests/e2e/categories.spec.ts`: overview, one category, and management (create, rename, delete).
+- `tests/e2e/live.spec.ts`: feed (pinned group, day groups, severity and tag filters, composer,
   edition, deletion, the site wide alert banner).
-- `tests/e2e/timeline.spec.ts` — chronology (grouping by year, every shape of in universe date).
-- `tests/e2e/dashboard.spec.ts` — figures, breakdowns, the activity chart, most cited pages, red
+- `tests/e2e/timeline.spec.ts`: chronology (grouping by year, every shape of in universe date).
+- `tests/e2e/dashboard.spec.ts`: figures, breakdowns, the activity chart, most cited pages, red
   links, points of attention.
-- `tests/e2e/data.spec.ts` — inventory of the browser, export to `wiki.json`, import, reset.
-- `tests/e2e/settings.spec.ts` — identity of the wiki, the pages put forward on the home page, the save
+- `tests/e2e/data.spec.ts`: inventory of the browser, export to `wiki.json`, import, reset.
+- `tests/e2e/settings.spec.ts`: identity of the wiki, the pages put forward on the home page, the save
   bar, and the language switch with its guard on unsaved changes. These reach `/settings` by clicking,
   never by `goto`: the form snapshots the identity when it initialises, which on a cold load happens
   before the overlay has been read. The demonstration content of `/data` is deliberately not covered,
   see the data rules.
-- `tests/e2e/navigation.spec.ts` — header, tools menu, search palette, theme, on both viewports.
-- `tests/e2e/remote-backup.spec.ts` — the optional snapshot service and S3 bucket, the contract shown beside
+- `tests/e2e/navigation.spec.ts`: header, tools menu, search palette, theme, on both viewports.
+- `tests/e2e/remote-backup.spec.ts`: the optional snapshot service and S3 bucket, the contract shown beside
   each, entirely mocked.
 
-**Add tests sparingly.** Every test is paid twice, once per project, and each one boots a browser
-context, writes the overlay and loads a page before it asserts anything. Before writing a new
-`test(...)`, look for the one that already reaches the same page in the same state and extend it
-with the new assertions or the next step of the journey: a filter that clears belongs in the test
+Every test is paid twice, once per project, and boots a context, writes the overlay and loads a page.
+Examples of extending rather than adding: a filter that clears belongs in the test
 that filters, a guard that refuses and then lets go is one journey, not two. A new test is
 justified only when it needs a starting point no existing test has (another dataset, an empty
 wiki, a mocked service answering differently) or when folding it in would make a failure
@@ -575,31 +429,6 @@ Conventions to follow:
   the real thing rather than a quirk to work around.
 - Adding a view, a mutation of the store or a shortcut without extending a spec leaves the work
   incomplete. Extending a spec means extending a test of it first, and adding one only as above.
-
-## Preview and dev server
-
-**Never start a dev server on your own initiative.** The user runs it. Verification is done through
-`npm run check`, `npm run build` and `npm run test`, none of which needs asking. If a running preview
-is genuinely needed to prove a behaviour, ask first: a dev server holds the terminal and paints a
-window, which is exactly what the headless suite is there to avoid.
-
-## Commits
-
-Conventional Commits, lowercase description:
-
-```
-feat(wiki): add backlinks panel to article pages
-fix(markdown): keep heading anchors stable across emphasis
-docs(readme): update architecture diagram
-```
-
-End every commit message with the model attribution line:
-
-```
-Co-Authored-By: Claude Opus 5 <noreply@anthropic.com>
-```
-
-Do not commit or push unless asked.
 
 ## Architecture diagram
 
