@@ -1,4 +1,4 @@
-# 🌄 Périclès Initiative
+# 🪐 Périclès Initiative
 
 ![HTML](.gitlab/badges/html.svg)
 ![CSS](.gitlab/badges/css.svg)
