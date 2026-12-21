@@ -85,7 +85,7 @@
      * lookup, which some engines only redo when the existing `<link>` changes in
      * place. A single reactive node cannot lose that race.
      */
-    const favicon = $derived( wiki.meta.logo || asset( "assets/favicon.svg" ) );
+    const favicon = $derived( wiki.meta.logo || asset( "assets/favicons/favicon.svg" ) );
 
     /** Only the bundled default is actually an svg; an author's logo can be anything. */
     const faviconType = $derived( wiki.meta.logo ? undefined : "image/svg+xml" );

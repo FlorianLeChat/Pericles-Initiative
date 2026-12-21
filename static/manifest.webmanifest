@@ -8,7 +8,7 @@
     "background_color": "#ffffff",
     "icons": [
         {
-            "src": "assets/favicon.svg",
+            "src": "assets/favicons/favicon.svg",
             "type": "image/svg+xml",
             "sizes": "any"
         },

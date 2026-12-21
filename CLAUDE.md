@@ -482,7 +482,7 @@ src/
         data/                   export, import, remote backup, demonstration content
         settings/               identity of the wiki, featured pages, language
 static/
-    assets/favicon.svg          icon of the site and of the installed application
+    assets/favicons/            icons of the site and of the installed application
     assets/fonts/               self hosted Public Sans, Source Serif 4 and IBM Plex Mono, latin subset
     manifest.webmanifest        name, icons and shortcuts of the installed site
 tests/
