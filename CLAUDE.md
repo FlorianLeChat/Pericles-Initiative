@@ -52,7 +52,7 @@ same rule for the same reason: `SoundStore` imports it only once a reader has tu
 looking at the choice on `/settings`.
 
 There is **no unit test runner**: the type check, the static build and the Playwright suite are what
-proves a change, and the pipeline itself lives outside of this repository.
+proves a change.
 
 ## Checks
 
@@ -112,8 +112,8 @@ Project specifics on top of the shared diff review:
 - The seed of `WikiStore` is the one deliberate exception to dead code removal: it is the documented hook a
   future backend feeds, and the code handling it stays even though the seed is always empty today.
 - Colours and icons live in `src/lib/config/`: never spell one out elsewhere.
-- Every accessible name is in French, and Flowbite gives its own in English. Anything that scrolls is
-  reachable without a mouse.
+- Every accessible name comes from the message catalogue, and Flowbite gives its own in English. Anything that
+  scrolls is reachable without a mouse.
 - Prefer one pass over the corpus to one pass per type, per category and per page, as `computeStats` and
   `analyzeBody` do. Watch what a listing recomputes per card. A library that costs more than the rest of the
   application put together does not stay, which is how ApexCharts left.
@@ -147,12 +147,8 @@ The checklist above covers the small, per line questions; this one asks what the
 The report goes in the reply, one finding per line. A fix is a commit of its own, apart from the
 change that raised it, and is made only when asked.
 
-Audit fixes are made only when asked.
-
 The search palette makes its hits real buttons rather than silencing the click handler warning, and the
-activity chart lays its columns down on a phone rather than silencing the tab stop warning. The single
-`@ts-expect-error` in `vite.config.ts` predates the suppression rule and covers an adapter option the types
-do not know; it is not a precedent.
+activity chart lays its columns down on a phone rather than silencing the tab stop warning.
 
 `src/lib/demo.ts` is not a test mode: it is content a reader asks for by pressing a button on `/data`, never
 something the application installs on its own, and the suite keeps its own separate wiki in
@@ -316,10 +312,10 @@ toast of `ConnectionStatus` and the drawer of `SiteHeader` is a second, invisibl
 state. `Tags` was tried for `ChipsInput` and dropped: it pulls `@floating-ui/dom`, its placeholder and
 helper text are English, and its chips are smaller than a finger.
 
-Four things it does not do on its own, and every one of them has bitten this codebase:
+What it does not do on its own, every point of which has bitten this codebase:
 
 - **Its accessible names are in English.** «Close», «Breadcrumb», «Choose option ...». Anything it
-  renders with a built in label needs a French one passed explicitly, and where the component gives
+  renders with a built in label needs a translated one passed explicitly, and where the component gives
   no way to pass one, as with the close button of a `Modal`, use `dismissable={false}` and render
   your own control.
 - **Tailwind does not see it.** `app.css` lists the folders of `dist` that are scanned. Adding a
